@@ -3,7 +3,7 @@ import java.util.List;
 /**
  * Parser: turns Tiny text into a tree. Lab 13 writes the part that parses
  * one expression; Milestone 1 of the Final Project adds the statements.
- * Add the name of every member of your team here.
+ * Names: Izzy Meyers, Nathan Hornby
  */
 public class Parser {
    private Tokenizer tokens;       // the tokens of the line being parsed
