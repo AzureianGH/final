@@ -1,0 +1,21 @@
+# spiral.tiny -- a square spiral of 96 lines, each one longer than the last
+size 400 400
+stroke 0 0 160 100
+let x = 200
+let y = 200
+let dx = 1
+let dy = 0
+let step = 4
+let count = 0
+while count < 96 do
+  let nx = x + ( dx * step )
+  let ny = y + ( dy * step )
+  line x y nx ny
+  let x = nx
+  let y = ny
+  let turn = dx
+  let dx = 0 - dy
+  let dy = turn
+  let step = step + 4
+  let count = count + 1
+end

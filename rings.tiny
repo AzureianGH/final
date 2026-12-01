@@ -1,0 +1,13 @@
+# rings.tiny -- a target of n rings, the largest drawn first
+size 300 300
+read n
+let r = n * 20
+let shade = 0
+while r > 0 do
+  fill shade shade 255 100
+  circle 150 150 r
+  let r = r - 20
+  let shade = shade + 40
+end
+stroke 200 0 0 100
+text 120 290 n rings
