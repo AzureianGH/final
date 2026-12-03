@@ -24,7 +24,15 @@ public class Parser {
 
    /** Parses a whole Tiny program. Milestone 1 of the Final Project. */
    public static Program parse(String source) {
-      throw new UnsupportedOperationException("Parser.parse is not written yet");
+      var lines = source.lines().toList();
+
+      for (String line : lines)
+      {
+         if (line.startsWith("#"))
+            continue;
+         
+         
+      }
    }
 
    // ---- Steps 4 and 6: operand ::= NUMBER | IDENT | "(" expression ")" ---
@@ -57,11 +65,13 @@ public class Parser {
 
    private Expr expression() {
       Expr left = operand();
+
       while (tokens.hasNext() && isOperator(tokens.peek())) {
          String operator = tokens.next();
          Expr right = operand();
          left = new BinaryExpr(left, operator, right);
       }
+
       return left;
    }
 
