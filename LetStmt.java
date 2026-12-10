@@ -1,19 +1,39 @@
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 public class LetStmt extends Stmt {
-    private String lValue = null;
-    private Expr rValue = null;
+   private final String lValue;
+   private final Expr rValue;
 
-    @Override
-    public String show() {
-        return "let %s = %s\n".formatted(lValue, rValue.show());
-    }
+   public LetStmt( String lValue, Expr rValue ) {
+      this.lValue = lValue;
+      this.rValue = rValue;
+   }
 
-    @Override
-    public String tree(int depth) {
-        return indent( depth ) + "let %s =\n%s".formatted(lValue, rValue.tree(depth + 1));
-    }
+   @Override
+   public String show( ) {
+      return "let " + lValue + " = " + rValue.show( );
+   }
 
-    @Override
-    public String def() {
-        return lValue;
-    }   
+   @Override
+   public String tree( int depth ) {
+      return indent( depth ) + "let " + lValue + " =\n" + rValue.tree( depth + 1 );
+   }
+
+   @Override
+   public String def( ) {
+      return lValue;
+   }
+
+   @Override
+   public Set<String> use( ) {
+      Set<String> names = new LinkedHashSet<>( );
+      rValue.collectVars( names );
+      return names;
+   }
+
+   @Override
+   public void run( Machine machine ) {
+      machine.set( lValue, rValue.value( machine ) );
+   }
 }

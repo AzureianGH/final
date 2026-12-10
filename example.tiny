@@ -1,0 +1,7 @@
+let count = 0             parent: top-level
+while count < 100 do      parent: top-level
+  let z = count * 2       parent: while count < 100 do
+  while z < 10000 do      parent: while count < 100 do
+    let count = count + 1 parent: while z < 10000 do 
+  end
+end

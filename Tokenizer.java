@@ -2,7 +2,7 @@ import java.util.NoSuchElementException;
 
 /**
  * Tokenizer: hands back the tokens of one line of text, one at a time,
- * from left to right. A token is a run of characters with no space in it.
+ * from left to right.
  * Given complete with Lab 13. It has the constructor and the four methods
  * that the Final Project handout describes.
  */
@@ -34,9 +34,13 @@ public class Tokenizer {
       if ( !hasNext( ) ) {
          throw new NoSuchElementException( "no token remains" );
       }
+      if ( source.charAt( pos ) == '(' || source.charAt( pos ) == ')' ) {
+         return source.substring( pos, pos + 1 );
+      }
       int end = pos;
       while ( end < source.length( )
-              && !Character.isWhitespace( source.charAt( end ) ) ) {
+              && !Character.isWhitespace( source.charAt( end ) )
+              && source.charAt( end ) != '(' && source.charAt( end ) != ')' ) {
          end++;
       }
       return source.substring( pos, end );

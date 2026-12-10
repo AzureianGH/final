@@ -47,6 +47,19 @@ public class ParserTest {
    }
 
    @Test
+   public void parenthesesCanTouchOperandsAndOtherParentheses( ) {
+      Expr e = Parser.parseExpression( "2 + ((3 * -4))" );
+      assertEquals( "binary +\n  number 2\n  binary *\n    number 3\n    number -4\n", e.tree( 0 ) );
+      assertEquals( "let x =\n  number 3\n", Parser.parseStmt( "let x = (3)" ).tree( 0 ) );
+   }
+
+   @Test
+   public void unmatchedParenthesesAreStillErrors( ) {
+      assertThrows( SyntaxError.class, ( ) -> Parser.parseExpression( "(3" ) );
+      assertThrows( SyntaxError.class, ( ) -> Parser.parseExpression( "3)" ) );
+   }
+
+   @Test
    public void collectsVariablesInOrderWithoutRepeats( ) {
       Set<String> vars = new LinkedHashSet<>( );
       Parser.parseExpression( "x + step - x" ).collectVars( vars );

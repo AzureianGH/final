@@ -37,6 +37,17 @@ public class TokenizerTest {
    }
 
    @Test
+   public void separatesAttachedParentheses( ) {
+      Tokenizer t = new Tokenizer( "((3 + -4))x" );
+      String[] expected = { "(", "(", "3", "+", "-4", ")", ")", "x" };
+      for ( String token : expected ) {
+         assertEquals( token, t.peek( ) );
+         assertEquals( token, t.next( ) );
+      }
+      assertFalse( t.hasNext( ) );
+   }
+
+   @Test
    public void anEmptyLineHasNoTokens( ) {
       assertFalse( new Tokenizer( "" ).hasNext( ) );
       assertFalse( new Tokenizer( "      " ).hasNext( ) );

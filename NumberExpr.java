@@ -27,4 +27,9 @@ public class NumberExpr extends Expr {
    @Override
    public void collectVars( Set<String> out ) {
    }
+
+   @Override
+   public int value( Machine machine ) {
+      return Integer.parseInt(text);
+   }
 }
