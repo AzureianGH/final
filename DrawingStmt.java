@@ -3,9 +3,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
+/** Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra */
 public class DrawingStmt extends Stmt {
    public static final int OPERAND_INFINITE = -1;
    public static final Map<String, Integer> DRAWING_OPERANDS = Map.of("size", 2, "fill", 4, "stroke", 4, "line", 4,
@@ -72,62 +71,29 @@ public class DrawingStmt extends Stmt {
          case "size" -> machine.bitmap().open(values[0], values[1]);
          case "fill" -> machine.setFill(values[0], values[1], values[2], values[3]);
          case "stroke" -> machine.setStroke(values[0], values[1], values[2], values[3]);
-         case "line" -> drawLine(machine, values);
-         case "circle" -> drawCircle(machine, values);
-         case "rectangle" -> drawRectangle(machine, values);
-         case "polygon" -> drawPolygon(machine, values);
+         case "line", "circle", "rectangle", "polygon" -> shape(machine, values).draw(machine.bitmap().gc());
          default -> throw new IllegalStateException("unknown drawing command: " + command);
       }
    }
 
-   private static void drawLine(Machine machine, int[] v) {
-      GraphicsContext gc = machine.bitmap().gc();
-
-      gc.setStroke(color(machine.getStroke()));
-      gc.strokeLine(v[0], v[1], v[2], v[3]);
+   private Shape shape(Machine machine, int[] v) {
+      RGBA stroke = color(machine.getStroke());
+      Style style = new Style(stroke, color(machine.getFill()));
+      return switch (command) {
+         case "line" -> new Line(new Position(v[0], v[1]), new Position(v[2], v[3]), stroke);
+         case "circle" -> new Circle(new Position(v[0], v[1]), v[2], style);
+         case "rectangle" -> new Rect(new Position(v[0], v[1]), new Size(v[2], v[3]), style);
+         case "polygon" -> {
+            Position[] points = new Position[v.length / 2];
+            for (int i = 0; i < points.length; i++)
+               points[i] = new Position(v[2 * i], v[2 * i + 1]);
+            yield new Polygon(points, style);
+         }
+         default -> throw new IllegalStateException("unknown shape: %s".formatted(command));
+      };
    }
 
-   private static void drawCircle(Machine machine, int[] v) {
-      GraphicsContext gc = machine.bitmap().gc();
-
-      double diameter = 2.0 * v[2];
-      double x = v[0] - v[2];
-      double y = v[1] - v[2];
-
-      gc.setFill(color(machine.getFill()));
-      gc.setStroke(color(machine.getStroke()));
-      gc.fillOval(x, y, diameter, diameter);
-      gc.strokeOval(x, y, diameter, diameter);
-   }
-
-   private static void drawRectangle(Machine machine, int[] v) {
-      GraphicsContext gc = machine.bitmap().gc();
-
-      gc.setFill(color(machine.getFill()));
-      gc.setStroke(color(machine.getStroke()));
-      gc.fillRect(v[0], v[1], v[2], v[3]);
-      gc.strokeRect(v[0], v[1], v[2], v[3]);
-   }
-
-   private static void drawPolygon(Machine machine, int[] v) {
-      int points = v.length / 2;
-
-      double[] x = new double[points];
-      double[] y = new double[points];
-      for (int i = 0; i < points; i++) {
-         x[i] = v[2 * i];
-         y[i] = v[2 * i + 1];
-      }
-
-      GraphicsContext gc = machine.bitmap().gc();
-
-      gc.setFill(color(machine.getFill()));
-      gc.setStroke(color(machine.getStroke()));
-      gc.fillPolygon(x, y, points);
-      gc.strokePolygon(x, y, points);
-   }
-
-   static Color color(int[] rgba) {
-      return Color.rgb(rgba[0], rgba[1], rgba[2], rgba[3] / 100.0);
+   static RGBA color(int[] rgba) {
+      return new RGBA(rgba[0], rgba[1], rgba[2], rgba[3] / 100.0f);
    }
 }

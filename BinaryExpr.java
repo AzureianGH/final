@@ -2,7 +2,8 @@ import java.util.Set;
 
 /**
  * BinaryExpr: an operator and its two operands, each one a tree.
- * Lab 13, Step 3. Add the name of every member of your team here.
+ * Lab 13, Step 3.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
  */
 public class BinaryExpr extends Expr {
    private final Expr left;
@@ -81,7 +82,7 @@ public class BinaryExpr extends Expr {
          case ">>" -> a >> b;
          case ">>>" -> a >>> b;
          case "**" -> power(a, b);
-         case "@" -> machine.arrayGet(a, b);
+         case "@" -> ExtendedMachine.require(machine).arrayGet(a, b);
          default -> throw new IllegalStateException("unknown operator: %s".formatted(operator));
       };
    }

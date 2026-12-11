@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
  * ParserTest: Milestone 1. Expressions, statements, drawing commands, the
  * printed tree, pretty printing, and syntax errors. Supplied with the Final
  * Project handout.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
  */
 public class ParserTest {
    @Test
@@ -54,15 +55,15 @@ public class ParserTest {
 
    @Test
    public void parenthesesCanTouchOperandsAndOtherParentheses() {
-      Expr e = Parser.parseExpression("2 + ((3 * -4))");
+      Expr e = Parser.parseExtendedExpression("2 + ((3 * -4))");
       assertEquals("binary +\n  number 2\n  binary *\n    number 3\n    number -4\n", e.tree(0));
-      assertEquals("let x =\n  number 3\n", Parser.parseStmt("let x = (3)").tree(0));
+      assertEquals("let x =\n  number 3\n", Parser.parseExtendedStmt("let x = (3)").tree(0));
    }
 
    @Test
    public void unmatchedParenthesesAreStillErrors() {
-      assertThrows(SyntaxError.class, () -> Parser.parseExpression("(3"));
-      assertThrows(SyntaxError.class, () -> Parser.parseExpression("3)"));
+      assertThrows(SyntaxError.class, () -> Parser.parseExtendedExpression("(3"));
+      assertThrows(SyntaxError.class, () -> Parser.parseExtendedExpression("3)"));
    }
 
    @Test

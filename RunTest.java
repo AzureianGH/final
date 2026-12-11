@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
  * A pixel is checked well inside a shape or well outside it, never on an
  * edge, and a color may be off by 2 in each of red, green, and blue,
  * because computers round the last step of drawing differently.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
  */
 public class RunTest {
    @Test
@@ -22,6 +23,13 @@ public class RunTest {
             "");
       assertColor(image, 50, 50, 255, 0, 255);
       assertTrue(image.getPixelReader().getArgb(10, 10) != image.getPixelReader().getArgb(95, 95));
+   }
+
+   @Test
+   public void offCanvasAndEmptyShapesDoNotPreventDrawing() {
+      WritableImage image = picture("size 40 40\nrectangle -10 -10 -5 0\ncircle -20 -20 5\n"
+            + "fill 255 0 0 100\nrectangle 10 10 20 20\n", "");
+      assertColor(image, 20, 20, 255, 0, 0);
    }
 
    // ---- helpers -----------------------------------------------------------

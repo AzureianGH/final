@@ -1,4 +1,6 @@
-/** Prints a quoted string on a line of its own. */
+/** Prints a quoted string on a line of its own.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
+ */
 public class PrintStmt extends Stmt {
    private final String literal;
    private final String value;
@@ -25,6 +27,6 @@ public class PrintStmt extends Stmt {
 
    @Override
    public void run(Machine machine) {
-      machine.write(value);
+      ExtendedMachine.require(machine).write(value);
    }
 }

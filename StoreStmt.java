@@ -1,7 +1,9 @@
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Writes a value through an address. Its target cannot be determined statically. */
+/** Writes a value through an address. Its target cannot be determined statically.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
+ */
 public class StoreStmt extends Stmt {
    private final Expr address;
    private final Expr value;
@@ -42,6 +44,6 @@ public class StoreStmt extends Stmt {
    public void run(Machine machine) {
       int target = address.value(machine);
       int result = value.value(machine);
-      machine.store(target, result);
+      ExtendedMachine.require(machine).store(target, result);
    }
 }

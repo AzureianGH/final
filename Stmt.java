@@ -14,24 +14,24 @@ import java.util.Set;
  * runs the program: every kind of statement overrides run( ).
  */
 public abstract class Stmt {
-   private int number = 0; // 1, 2, 3, ... in order of appearance; 0 until numbered
-   private Stmt parent = null; // the if or while whose body holds this statement, or null
+   private int number = 0;        // 1, 2, 3, ... in order of appearance; 0 until numbered
+   private Stmt parent = null;    // the if or while whose body holds this statement, or null
 
    /** The statement's number, once number( ) has run. */
-   public int getNumber() {
+   public int getNumber( ) {
       return number;
    }
 
    /** The if or while that encloses this statement, or null at the top level. */
-   public Stmt getParent() {
+   public Stmt getParent( ) {
       return parent;
    }
 
    /** The statement as Tiny text on one line, without its body: "while r > 0". */
-   public abstract String show();
+   public abstract String show( );
 
    /** The subtree as indented text, one node per line, two spaces per level. */
-   public abstract String tree(int depth);
+   public abstract String tree( int depth );
 
    /**
     * The statement as tidy Tiny source text: indented two spaces per level
@@ -39,26 +39,26 @@ public abstract class Stmt {
     * statement that fits on one line. An if or while overrides it to list
     * its header, then its body one level deeper, then its end line.
     */
-   public String prettyPrint(int depth) {
-      return indent(depth) + show() + "\n";
+   public String prettyPrint( int depth ) {
+      return indent( depth ) + show( ) + "\n";
    }
 
    /** The variable this statement defines, or null if it defines none. */
-   public abstract String def();
+   public abstract String def( );
 
    /** The variables this statement uses, in order of appearance; empty by default. */
-   public Set<String> use() {
-      return new LinkedHashSet<>();
+   public Set<String> use( ) {
+      return new LinkedHashSet<>( );
    }
 
    /**
     * Gives this statement the next number and records what encloses it.
     * An if or while overrides this to number its body after itself.
     */
-   public void number(List<Stmt> order, Stmt enclosing) {
+   public void number( List<Stmt> order, Stmt enclosing ) {
       parent = enclosing;
-      order.add(this);
-      number = order.size();
+      order.add( this );
+      number = order.size( );
    }
 
    /**
@@ -67,12 +67,12 @@ public abstract class Stmt {
     * Every kind of statement overrides this in Milestone 2. Until a class
     * does, running it stops the program with this message.
     */
-   public void run(Machine machine) {
-      throw new UnsupportedOperationException("run( ) is not written yet in " + getClass().getName());
+   public void run( Machine machine ) {
+      throw new UnsupportedOperationException( "run( ) is not written yet in " + getClass( ).getName( ) );
    }
 
    /** Two spaces per level of depth. */
-   protected static String indent(int depth) {
-      return "  ".repeat(depth);
+   protected static String indent( int depth ) {
+      return "  ".repeat( depth );
    }
 }

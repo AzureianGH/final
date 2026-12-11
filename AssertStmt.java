@@ -1,7 +1,9 @@
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Stops execution if its condition is zero. */
+/** Stops execution if its condition is zero.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
+ */
 public class AssertStmt extends Stmt {
    private final Expr condition;
 

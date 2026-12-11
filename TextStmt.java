@@ -1,7 +1,7 @@
 import java.util.LinkedHashSet;
 import java.util.Set;
-import javafx.scene.canvas.GraphicsContext;
 
+/** Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra */
 public class TextStmt extends Stmt {
    private final Expr x;
    private final Expr y;
@@ -17,10 +17,10 @@ public class TextStmt extends Stmt {
    public String show() {
       String shownX = x.show();
       String shownY = y.show();
-      if (x instanceof BinaryExpr)
+      if (x instanceof BinaryExpr || x instanceof UnaryExpr)
          shownX = "( " + shownX + " )";
 
-      if (y instanceof BinaryExpr)
+      if (y instanceof BinaryExpr || y instanceof UnaryExpr)
          shownY = "( " + shownY + " )";
 
       return "text %s %s %s".formatted(shownX, shownY, text);
@@ -51,9 +51,7 @@ public class TextStmt extends Stmt {
       int xValue = x.value(machine);
       int yValue = y.value(machine);
 
-      GraphicsContext gc = machine.bitmap().gc();
-
-      gc.setFill(DrawingStmt.color(machine.getStroke()));
-      gc.fillText(text, xValue, yValue);
+      new Text(new Position(xValue, yValue), text, DrawingStmt.color(machine.getStroke()))
+            .draw(machine.bitmap().gc());
    }
 }

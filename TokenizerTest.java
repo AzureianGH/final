@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
  * TokenizerTest: the Tokenizer class the handout describes, as the parser needs it.
  * Supplied with the Final Project handout. Run before writing the parser.
  * The Tokenizer itself is given with Lab 13.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
  */
 public class TokenizerTest {
    @Test
@@ -38,7 +39,7 @@ public class TokenizerTest {
 
    @Test
    public void separatesAttachedParentheses() {
-      Tokenizer t = new Tokenizer("((3 + -4))x");
+      Tokenizer t = new ExtendedTokenizer("((3 + -4))x");
       String[] expected = {"(", "(", "3", "+", "-4", ")", ")", "x"};
       for (String token : expected) {
          assertEquals(token, t.peek());

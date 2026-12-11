@@ -12,7 +12,7 @@ endif
 
 all: clean $(JAR)
 
-$(JAR):
+$(JAR): $(SRCS)
 	mkdir -p $(OBJ)
 	javac --module-path lib/ --add-modules javafx.controls,javafx.swing -cp "$(CP)" -d $(OBJ) $(SRCS)
 	jar --create --file $(JAR) --main-class Tiny -C $(OBJ) .

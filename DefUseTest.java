@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 /**
  * DefUseTest: Milestone 2. Statement numbering, the enclosing statement,
  * def and use sets, and the --defuse table. Supplied with the Final Project handout.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
  */
 public class DefUseTest {
    @Test
@@ -16,6 +17,13 @@ public class DefUseTest {
       assertEquals(Set.of("flag"), s.get(1).use());
       assertNull(s.get(1).def());
       assertEquals("answer", s.get(2).def());
+   }
+
+   @Test
+   public void ownTestDrawingUsesKeepOrderWithoutRepeats() {
+      Stmt statement = Parser.parse("line x ( y + x ) y z\n").statements().get(0);
+      assertNull(statement.def());
+      assertEquals(List.of("x", "y", "z"), List.copyOf(statement.use()));
    }
 
    private static List<Stmt> rings() {

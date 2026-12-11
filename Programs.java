@@ -2,6 +2,7 @@
  * Programs: the Tiny programs the supplied tests use, as text.
  * Supplied with the Final Project handout; do not change it.
  * RINGS and UNTIDY are the programs printed in the handout.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
  */
 public class Programs {
    public static final String RINGS = """

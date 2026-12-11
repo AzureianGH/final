@@ -1,6 +1,7 @@
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -8,10 +9,13 @@ import java.util.Scanner;
  * Tiny: the driver of the Final Project, as far as Lab 13 takes it.
  * java Tiny --expr "2 + ( 3 * 4 )" parses one expression and prints its
  * tree. The other options are Milestone 1 and Milestone 2 of the project.
- * Nathan hornby, Izzy Meyers, Noah Merlin, Carter Johnston
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
  */
 public class Tiny {
    public static void main(String[] args) {
+      if (args.length > 0 && args[0].equals("--extended"))
+         args = Arrays.copyOfRange(args, 1, args.length);
+
       if (args.length == 2 && args[0].equals("--expr")) {
          try {
             Expr tree = Parser.parseExpression(args[1]);
@@ -52,10 +56,11 @@ public class Tiny {
 
    private static void runProgram(String[] args) {
       Bitmap bitmap = new Bitmap();
-      Machine machine = new Machine(new Scanner(System.in), bitmap);
+      Machine machine = new ExtendedMachine(new Scanner(System.in), bitmap);
       try {
          String source = Files.readString(Path.of(args[1]));
-         Parser.parse(source).run(machine);
+         Program program = Parser.parse(source);
+         program.run(machine);
          System.out.print(machine.output());
          if (bitmap.isOpen()) {
             if (args.length >= 3)

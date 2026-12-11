@@ -14,13 +14,13 @@ public abstract class Expr {
     * command puts them back around an argument that is an operator node; that
     * is the command's job, in its own show( ).)
     */
-   public abstract String show();
+   public abstract String show( );
 
    /** The subtree as indented text, one node per line, two spaces per level. */
-   public abstract String tree(int depth);
+   public abstract String tree( int depth );
 
    /** Adds every variable name in this expression to out, in order of appearance. */
-   public abstract void collectVars(Set<String> out);
+   public abstract void collectVars( Set<String> out );
 
    /**
     * The value of this expression on a machine, a whole number. A variable's
@@ -28,12 +28,12 @@ public abstract class Expr {
     * this in Milestone 2. Until a class does, asking stops the program with
     * this message.
     */
-   public int value(Machine machine) {
-      throw new UnsupportedOperationException("value( ) is not written yet in " + getClass().getName());
+   public int value( Machine machine ) {
+      throw new UnsupportedOperationException( "value( ) is not written yet in " + getClass( ).getName( ) );
    }
 
    /** Two spaces per level of depth. */
-   protected static String indent(int depth) {
-      return "  ".repeat(depth);
+   protected static String indent( int depth ) {
+      return "  ".repeat( depth );
    }
 }

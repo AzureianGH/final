@@ -1,6 +1,7 @@
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/** Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra */
 public class LetStmt extends Stmt {
    private final String lValue;
    private final Expr rValue;

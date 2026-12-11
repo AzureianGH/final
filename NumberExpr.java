@@ -2,7 +2,8 @@ import java.util.Set;
 
 /**
  * NumberExpr: a leaf of the tree that holds one number, such as 2 or -7.
- * Lab 13, Step 3. Add the name of every member of your team here.
+ * Lab 13, Step 3.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
  */
 public class NumberExpr extends Expr {
    private final String text; // the number as it was written: "2"

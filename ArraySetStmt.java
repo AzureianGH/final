@@ -1,7 +1,9 @@
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Assigns an element of an array. */
+/** Assigns an element of an array.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
+ */
 public class ArraySetStmt extends Stmt {
    private final Expr array;
    private final Expr index;
@@ -46,6 +48,6 @@ public class ArraySetStmt extends Stmt {
       int reference = array.value(machine);
       int offset = index.value(machine);
       int result = value.value(machine);
-      machine.arraySet(reference, offset, result);
+      ExtendedMachine.require(machine).arraySet(reference, offset, result);
    }
 }

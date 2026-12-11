@@ -1,6 +1,8 @@
 import java.util.Set;
 
-/** The stable address of a Tiny variable. */
+/** The stable address of a Tiny variable.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
+ */
 public class AddressExpr extends Expr {
    private final String name;
 
@@ -25,6 +27,6 @@ public class AddressExpr extends Expr {
 
    @Override
    public int value(Machine machine) {
-      return machine.addressOf(name);
+      return ExtendedMachine.require(machine).addressOf(name);
    }
 }

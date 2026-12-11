@@ -2,7 +2,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** An array literal whose elements are evaluated in order. */
+/** An array literal whose elements are evaluated in order.
+ * Team: Nathan Hornby, Izzy Meyers, Noah Merlin, Carter Johnston, Cameron Myhra
+ */
 public class ArrayExpr extends Expr {
    private final List<Expr> elements;
 
@@ -39,6 +41,6 @@ public class ArrayExpr extends Expr {
       int[] values = new int[elements.size()];
       for (int i = 0; i < elements.size(); i++)
          values[i] = elements.get(i).value(machine);
-      return machine.newArray(values);
+      return ExtendedMachine.require(machine).newArray(values);
    }
 }
