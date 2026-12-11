@@ -1,6 +1,5 @@
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Parser: turns Tiny text into a tree. Lab 13 writes the part that parses
@@ -8,22 +7,23 @@ import java.util.Map;
  * Names: Izzy Meyers, Nathan Hornby, Noah Merlin, Carter Johnston
  */
 public class Parser {
-   private static final List<String> KEYWORDS = List.of(
-      "let", "read", "write", "if", "then",
-      "while", "do", "end", "size", "fill",
-      "stroke", "line", "circle", "rectangle",
-      "polygon", "text"
-   );
+   private static final List<String> KEYWORDS = List.of("let", "read", "write", "if", "then", "while", "do", "end",
+         "size", "fill", "stroke", "line", "circle", "rectangle", "polygon", "text", "else", "store", "print",
+         "assert", "not", "break", "continue");
 
-   private static final List<String> OPERATORS = List.of(
-      "+", "-", "*", "/",
-      "<", ">", "=="
-   );
+   private static final List<String> OPERATORS = List.of("+", "-", "*", "/", "%", "<", ">", "==", "!=", "<=", ">=",
+         "&&", "||", "^", "|", "<<", ">>");
 
    private static int globalCurrentLine = 1;
 
    private Tokenizer tokens; // the tokens of the line being parsed
    private int lineNumber = 0; // for error messages; parse( ) will set it
+   private List<String> lines = List.of();
+   private int lineIndex = 0;
+   private int loopDepth = 0;
+   private String currentLine;
+
+   private record Body(List<Stmt> statements, String ending) {}
 
    /** Parses one expression, given as text such as "2 + ( 3 * 4 )". */
    public static Expr parseExpression(String text) {
@@ -33,9 +33,8 @@ public class Parser {
 
       Expr tree = parser.expression();
 
-      if (parser.tokens.hasNext()) {
-         throw new SyntaxError(parser.lineNumber, "unexpected token '" + parser.tokens.next() + "'");
-      }
+      if (parser.tokens.hasNext())
+         throw new SyntaxError(parser.lineNumber, "unexpected token '%s'".formatted(parser.tokens.next()));
 
       return tree;
    }
@@ -43,129 +42,285 @@ public class Parser {
    public static Stmt parseStmt(String text) {
       if (text == null || text.isBlank())
          throw new SyntaxError(globalCurrentLine, "null or empty statement passed to parseStmt()");
+      Parser parser = new Parser();
+      parser.lineNumber = globalCurrentLine;
+      parser.tokens = new Tokenizer(text);
+      parser.currentLine = text;
 
-      if (text.startsWith("let "))
-         return parseLetStmt(text);
-      else if(text.startsWith("read "))
-         return parseReadStmt(text);
-      else if(text.startsWith("write "))
-         return parseWriteStmt(text);
-      else if(text.startsWith("if "))
-         return parseIfStmt(text);
-      else if(text.startsWith("while "))
-         return parseWhileStmt(text);
-      
-      throw new UnsupportedOperationException("not done with parseStmt");
-   }
+      Stmt statement = parser.statementOnLine();
 
-   private static LetStmt parseLetStmt(String original) {
-      // Example: let var = 3
-      Tokenizer toks = new Tokenizer(original); 
+      if (parser.tokens.hasNext())
+         throw new SyntaxError(parser.lineNumber, "unexpected token '%s'".formatted(parser.tokens.next()));
 
-      toks.next(); // Clear `let` from the stream
-
-      // Any exceptions thrown will unwind to `parse()`
-
-      String lValue = toks.next();
-      expect(lValue, ExpectType.IDENTIFIER); // var
-
-      expect(toks.next(), ExpectType.ASSIGNMENT); // =
-
-      Expr rValue = parseExpression(original.substring(original.indexOf('=') + 1).trim());
-
-      if (toks.hasNext())
-         throw new SyntaxError(globalCurrentLine, "expected end of statement; got stray tokens");
-
-      return new LetStmt(lValue, rValue);
-   }
-
-   //Izzy's working on this
-   private static ReadStmt parseReadStmt(String original) {
-      Tokenizer toks = new Tokenizer(original);
-
-      toks.next(); //moves past "read "
-
-      String rValue = toks.next(); //checks for leftover tokens
-      expect(rValue, ExpectType.IDENTIFIER);
-
-      if (toks.hasNext())
-         throw new SyntaxError(globalCurrentLine, "expected end of statement; got stray tokens");
-      
-      return new ReadStmt(rValue);
-   }
-
-   //Izzy's working on this
-   private static WriteStmt parseWriteStmt(String original) {
-      Tokenizer toks = new Tokenizer(original);
-      
-      toks.next(); //moves past "write "
-
-      Expr rValue = parseExpression(original.substring(6).trim()); //use substring 6 to get rid of "write "
-
-      if (toks.hasNext()) //checks for leftover tokens
-         throw new SyntaxError(globalCurrentLine, "expected end of statement; got stray tokens");
-
-      return new WriteStmt(rValue);      
-   }
-   
-   //Izzy worked on this --> NOT DONE
-   private static IfStmt parseIfStmt(String original) {
-      Tokenizer toks = new Tokenizer(original);
-
-      toks.next(); //moves past "if "
-
-      if (original.endsWith("do"))
-         Expr val = parseExpression(original.substring(3, original.length() - 2).trim());
-      else
-         throw new SyntaxError(globalCurrentLine, "expected do at end of statement; was not there");
-      
-      throw new UnsupportedOperationException("not done with parseIfStmt");
-   }
-
-   private static DrawingStmt parseDrawStmt(String original) {
-      Tokenizer toks = new Tokenizer(original);
-
-      String command = toks.next();
-      expect(command, ExpectType.KEYWORD);
-
-      int operandCount = DrawingStmt.DRAWING_OPERANDS.get(command);
-
-      if (operandCount == DrawingStmt.OPERAND_INFINITE)
-      {
-         if (command == "polygon")
-         {
-            int count = 0;
-            for (; toks.hasNext(); count++)
-            {
-               
-            }
-
-            if (count < 6) // 3p * 2xy
-               throw new SyntaxError(globalCurrentLine, "polygon needs a minimum of three points");
-            if (count % 2 != 0)
-               throw new SyntaxError(globalCurrentLine, "polygon x is missing a y");
-         }
-      }
+      return statement;
    }
 
    /** Parses a whole Tiny program. Milestone 1 of the Final Project. */
    public static Program parse(String source) {
+      Parser parser = new Parser();
+      parser.lines = source.lines().toList();
+      parser.lineIndex = 0;
       List<Stmt> body = new ArrayList<>();
-      Program p = new Program(body);
 
-      List<String> lines = source.lines().toList();
+      while (parser.lineIndex < parser.lines.size()) {
+         String line = parser.lines.get(parser.lineIndex);
+         parser.lineIndex++;
 
-      for (int i = 0; i < lines.size(); i++) {
-         String line = lines.get(i);
-
-         if (line.isBlank() || line.startsWith("#"))
+         if (line.isBlank() || line.trim().startsWith("#"))
             continue;
 
-         globalCurrentLine = i + 1;
-         body.add(parseStmt(line));
+         parser.lineNumber = parser.lineIndex;
+         parser.currentLine = line;
+         parser.tokens = new Tokenizer(line);
+         Stmt statement = parser.statementOnLine();
+
+         if (parser.tokens.hasNext())
+            throw new SyntaxError(parser.lineNumber, "unexpected token '%s'".formatted(parser.tokens.next()));
+
+         body.add(statement);
       }
 
-      return p;
+      return new Program(body);
+   }
+
+   private Stmt statementOnLine() {
+      if (!tokens.hasNext())
+         throw new SyntaxError(lineNumber, "expected a statement");
+
+      String command = tokens.next();
+
+      return switch (command) {
+         case "let" -> parseLet();
+         case "read" -> parseRead();
+         case "write" -> parseWrite();
+         case "if" -> parseIf();
+         case "while" -> parseWhile();
+         case "store" -> parseStore();
+         case "print" -> parsePrint();
+         case "assert" -> new AssertStmt(expression());
+         case "break", "continue" -> parseFlow(command);
+         case "size", "fill", "stroke", "line", "circle", "rectangle", "polygon" -> parseDrawing(command);
+         case "text" -> parseText();
+         default -> throw new SyntaxError(lineNumber, "unknown statement '%s'".formatted(command));
+      };
+   }
+
+   private LetStmt parseLet() {
+      if (!tokens.hasNext())
+         throw new SyntaxError(lineNumber, "expected a variable name");
+
+      String name = tokens.next();
+
+      if (!isName(name))
+         throw new SyntaxError(lineNumber, "expected a variable name");
+
+      if (!tokens.hasNext() || !tokens.next().equals("="))
+         throw new SyntaxError(lineNumber, "expected '='");
+
+      Expr value = expression();
+
+      if (tokens.hasNext())
+         throw new SyntaxError(lineNumber, "unexpected token '%s'".formatted(tokens.next()));
+
+      return new LetStmt(name, value);
+   }
+
+   private ReadStmt parseRead() {
+      if (!tokens.hasNext())
+         throw new SyntaxError(lineNumber, "expected a variable name");
+
+      String name = tokens.next();
+
+      if (!isName(name))
+         throw new SyntaxError(lineNumber, "expected a variable name");
+
+      if (tokens.hasNext())
+         throw new SyntaxError(lineNumber, "expected end of statement");
+
+      return new ReadStmt(name);
+   }
+
+   private WriteStmt parseWrite() {
+      Expr value = expression();
+
+      if (tokens.hasNext())
+         throw new SyntaxError(lineNumber, "unexpected token '%s'".formatted(tokens.next()));
+
+      return new WriteStmt(value);
+   }
+
+   private IfStmt parseIf() {
+      Expr condition = expression();
+
+      if (!tokens.hasNext() || !tokens.next().equals("then"))
+         throw new SyntaxError(lineNumber, "expected 'then'");
+
+      if (tokens.hasNext())
+         throw new SyntaxError(lineNumber, "expected end of statement");
+
+      Body body = parseBody(true);
+      List<Stmt> otherwise = body.ending().equals("else") ? parseBody(false).statements() : null;
+      return new IfStmt(condition, body.statements(), otherwise);
+   }
+
+   private WhileStmt parseWhile() {
+      Expr condition = expression();
+
+      if (!tokens.hasNext() || !tokens.next().equals("do"))
+         throw new SyntaxError(lineNumber, "expected 'do'");
+
+      if (tokens.hasNext())
+         throw new SyntaxError(lineNumber, "expected end of statement");
+
+      loopDepth++;
+      try {
+         return new WhileStmt(condition, parseBody(false).statements());
+      } finally {
+         loopDepth--;
+      }
+   }
+
+   private FlowStmt parseFlow(String command) {
+      if (loopDepth == 0)
+         throw new SyntaxError(lineNumber, "'%s' requires an enclosing while".formatted(command));
+
+      return new FlowStmt(command.equals("break"));
+   }
+
+   private Body parseBody(boolean allowElse) {
+      List<Stmt> body = new ArrayList<>();
+
+      while (lineIndex < lines.size()) {
+         String line = lines.get(lineIndex++);
+
+         if (line.isBlank() || line.trim().startsWith("#"))
+            continue;
+
+         lineNumber = lineIndex;
+         currentLine = line;
+         tokens = new Tokenizer(line);
+
+         if (tokens.hasNext() && (tokens.peek().equals("end") || allowElse && tokens.peek().equals("else"))) {
+            String closing = tokens.next();
+
+            if (tokens.hasNext())
+               throw new SyntaxError(lineNumber, "'%s' must be the only token on the line".formatted(closing));
+
+            return new Body(body, closing);
+         }
+
+         Stmt statement = statementOnLine();
+
+         if (tokens.hasNext())
+            throw new SyntaxError(lineNumber, "unexpected token '%s'".formatted(tokens.next()));
+
+         body.add(statement);
+      }
+
+      throw new SyntaxError(lineNumber, "expected 'end'");
+   }
+
+   private StoreStmt parseStore() {
+      Expr address = operand();
+      if (!tokens.hasNext() || !tokens.next().equals("="))
+         throw new SyntaxError(lineNumber, "expected '='");
+
+      return new StoreStmt(address, expression());
+   }
+
+   private PrintStmt parsePrint() {
+      String rest = currentLine.stripLeading().substring("print".length()).stripLeading();
+      if (rest.isEmpty() || rest.charAt(0) != '"')
+         throw new SyntaxError(lineNumber, "expected a quoted string");
+
+      StringBuilder value = new StringBuilder();
+      for (int i = 1; i < rest.length(); i++) {
+         char c = rest.charAt(i);
+         if (c == '"') {
+            if (!rest.substring(i + 1).isBlank())
+               throw new SyntaxError(lineNumber, "unexpected text after string");
+
+            tokens = new Tokenizer("");
+            return new PrintStmt(rest.substring(0, i + 1), value.toString());
+         }
+         if (c == '\\') {
+            if (++i == rest.length())
+               throw new SyntaxError(lineNumber, "unterminated string escape");
+
+            char escaped = rest.charAt(i);
+            switch (escaped) {
+               case 'n' -> value.append('\n');
+               case 't' -> value.append('\t');
+               case 'r' -> value.append('\r');
+               case '"' -> value.append('"');
+               case '\\' -> value.append('\\');
+               default -> throw new SyntaxError(lineNumber, "unknown string escape '\\%s'".formatted(escaped));
+            }
+         } else
+            value.append(c);
+      }
+
+      throw new SyntaxError(lineNumber, "unterminated string");
+   }
+
+   private TextStmt parseText() {
+      if (!tokens.hasNext())
+         throw new SyntaxError(lineNumber, "text needs two operands and words");
+
+      Expr x = operand();
+
+      if (!tokens.hasNext())
+         throw new SyntaxError(lineNumber, "text needs a y operand and words");
+
+      Expr y = operand();
+
+      if (!tokens.hasNext())
+         throw new SyntaxError(lineNumber, "text needs at least one word");
+
+      List<String> words = new ArrayList<>();
+
+      while (tokens.hasNext()) {
+         words.add(tokens.next());
+      }
+
+      return new TextStmt(x, y, String.join(" ", words));
+   }
+
+   private DrawingStmt parseDrawing(String command) {
+      int count = DrawingStmt.DRAWING_OPERANDS.get(command);
+
+      if (count == DrawingStmt.OPERAND_INFINITE) {
+         if (!command.equals("polygon"))
+            throw new IllegalStateException("text has its own parser");
+
+         List<Expr> arguments = new ArrayList<>();
+
+         while (tokens.hasNext()) {
+            arguments.add(operand());
+         }
+
+         if (arguments.size() < 6)
+            throw new SyntaxError(lineNumber, "polygon needs three or more points");
+
+         if (arguments.size() % 2 != 0)
+            throw new SyntaxError(lineNumber, "polygon has a half point");
+
+         return new DrawingStmt(command, arguments);
+      }
+
+      List<Expr> arguments = new ArrayList<>();
+
+      for (int i = 0; i < count; i++) {
+         if (!tokens.hasNext())
+            throw new SyntaxError(lineNumber, "expected %d arguments for '%s'".formatted(count, command));
+
+         arguments.add(operand());
+      }
+
+      if (tokens.hasNext())
+         throw new SyntaxError(lineNumber, "too many arguments for '%s'".formatted(command));
+
+      return new DrawingStmt(command, arguments);
    }
 
    // ---- given: what kind of token is this? --------------------------------
@@ -180,75 +335,54 @@ public class Parser {
       return KEYWORDS.contains(token);
    }
 
-   /** True for the words that are truly integers. */
-   private static boolean isNumber(String token) {
-      return token != null && token.matches("-?\\d+"); // regex is relatively slow, but this language isn't performance critical
-   }
-
    /**
     * True for a variable name: a letter, then letters, digits, or underscores; not
     * a keyword.
     */
    private static boolean isName(String token) {
-      if (token.isEmpty() || isKeyword(token) || !Character.isLetter(token.charAt(0))) {
+      if (token.isEmpty() || isKeyword(token) || !Character.isLetter(token.charAt(0)))
          return false;
-      }
 
       for (int i = 0; i < token.length(); i++) {
          char c = token.charAt(i);
-         if (!Character.isLetterOrDigit(c) && c != '_') {
+         if (!Character.isLetterOrDigit(c) && c != '_')
             return false;
-         }
       }
       return true;
-   }
-
-   private static void expect(String value, ExpectType type)
-   {
-      boolean isValid = switch (type)
-      {
-         case IDENTIFIER -> isName(value);
-         case KEYWORD -> isKeyword(value);
-         case OPERATOR -> isOperator(value);
-         case NUMBER -> isNumber(value);
-         case ASSIGNMENT -> value.equals("=");
-      };
-
-      if (!isValid)
-         throw new SyntaxError(globalCurrentLine, "expected typeof \"%s\" but got \"%s\"".formatted(type.name(), value));
-   }
-
-   private static void assertSyntax(boolean operation, String failureReason)
-   {
-      if (!operation)
-         throw new SyntaxError(globalCurrentLine, failureReason);
    }
 
    // ---- Steps 4 and 6: operand ::= NUMBER | IDENT | "(" expression ")" ---
 
    private Expr operand() {
-      if (!tokens.hasNext()) {
+      if (!tokens.hasNext())
          throw new SyntaxError(lineNumber, "the expression ends too soon");
-      }
 
       String token = tokens.next();
 
-      if (token.equals("(")) {
+      if (token.equals("&")) {
+         if (!tokens.hasNext())
+            throw new SyntaxError(lineNumber, "expected a variable name after '&'");
+
+         String name = tokens.next();
+         if (!isName(name))
+            throw new SyntaxError(lineNumber, "expected a variable name after '&'");
+
+         return new AddressExpr(name);
+      } else if (token.equals("*") || token.equals("not") || token.equals("~"))
+         return new UnaryExpr(token, operand());
+      else if (token.equals("(")) {
          Expr inner = expression();
 
-         if (!tokens.hasNext() || !tokens.next().equals(")")) {
+         if (!tokens.hasNext() || !tokens.next().equals(")"))
             throw new SyntaxError(lineNumber, "expected ')'");
-         }
 
          return inner;
-      } else if (Tokenizer.isNumber(token)) {
+      } else if (Tokenizer.isNumber(token))
          return new NumberExpr(token);
-      } else if (isName(token)) {
+      else if (isName(token))
          return new VarExpr(token);
-      }
 
-      throw new SyntaxError(lineNumber,
-            "'" + token + "' is not a number, a name, or '('");
+      throw new SyntaxError(lineNumber, "'%s' is not a number, a name, or '('".formatted(token));
    }
 
    // ---- Step 5: expression ::= operand ( operator operand )* -------------

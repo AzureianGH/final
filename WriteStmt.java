@@ -4,34 +4,34 @@ import java.util.Set;
 public class WriteStmt extends Stmt {
    private final Expr out;
 
-   public WriteStmt( Expr out ) {
+   public WriteStmt(Expr out) {
       this.out = out;
    }
 
    @Override
-   public String show( ) {
-      return "write " + out.show( );
+   public String show() {
+      return "write " + out.show();
    }
 
    @Override
-   public String tree( int depth ) {
-      return indent( depth ) + "write\n" + out.tree( depth + 1 );
+   public String tree(int depth) {
+      return indent(depth) + "write\n" + out.tree(depth + 1);
    }
 
    @Override
-   public String def( ) {
+   public String def() {
       return null;
    }
 
    @Override
-   public Set<String> use( ) {
-      Set<String> names = new LinkedHashSet<>( );
-      out.collectVars( names );
+   public Set<String> use() {
+      Set<String> names = new LinkedHashSet<>();
+      out.collectVars(names);
       return names;
    }
 
    @Override
-   public void run( Machine machine ) {
-      machine.write( out.value( machine ) );
+   public void run(Machine machine) {
+      machine.write(out.value(machine));
    }
 }

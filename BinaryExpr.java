@@ -9,7 +9,7 @@ public class BinaryExpr extends Expr {
    private final String operator;
    private final Expr right;
 
-   public BinaryExpr( Expr left, String operator, Expr right ) {
+   public BinaryExpr(Expr left, String operator, Expr right) {
       this.left = left;
       this.operator = operator;
       this.right = right;
@@ -17,22 +17,65 @@ public class BinaryExpr extends Expr {
 
    /** The left operand, the operator, and the right operand, as Tiny text. */
    @Override
-   public String show( ) {
-      return left.show( ) + " " + operator + " " + right.show( );
+   public String show() {
+      String rightText = right.show();
+      if (right instanceof BinaryExpr)
+         rightText = "( %s )".formatted(rightText);
+
+      return "%s %s %s".formatted(left.show(), operator, rightText);
    }
 
    /** The operator's line, then each operand's lines, one level deeper. */
    @Override
-   public String tree( int depth ) {
-      return indent( depth ) + "binary " + operator + "\n"
-           + left.tree( depth + 1 )
-           + right.tree( depth + 1 );
+   public String tree(int depth) {
+      return indent(depth) + "binary " + operator + "\n" + left.tree(depth + 1) + right.tree(depth + 1);
    }
 
    /** The variables of the left operand, then those of the right. */
    @Override
-   public void collectVars( Set<String> out ) {
-      left.collectVars( out );
-      right.collectVars( out );
+   public void collectVars(Set<String> out) {
+      left.collectVars(out);
+      right.collectVars(out);
+   }
+
+   @Override
+   public int value(Machine machine) {
+      int a = left.value(machine);
+
+      if (operator.equals("&&") && a == 0)
+         return 0;
+      if (operator.equals("||") && a != 0)
+         return 1;
+
+      int b = right.value(machine);
+      return switch (operator) {
+         case "+" -> a + b;
+         case "-" -> a - b;
+         case "*" -> a * b;
+         case "/" -> {
+            if (b == 0)
+               throw new RunError("division by zero");
+
+            yield a / b;
+         }
+         case "<" -> a < b ? 1 : 0;
+         case ">" -> a > b ? 1 : 0;
+         case "==" -> a == b ? 1 : 0;
+         case "!=" -> a != b ? 1 : 0;
+         case "<=" -> a <= b ? 1 : 0;
+         case ">=" -> a >= b ? 1 : 0;
+         case "&&", "||" -> b != 0 ? 1 : 0;
+         case "%" -> {
+            if (b == 0)
+               throw new RunError("remainder by zero");
+
+            yield a % b;
+         }
+         case "^" -> a ^ b;
+         case "|" -> a | b;
+         case "<<" -> a << b;
+         case ">>" -> a >> b;
+         default -> throw new IllegalStateException("unknown operator: %s".formatted(operator));
+      };
    }
 }

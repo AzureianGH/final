@@ -4,7 +4,7 @@
  * begins "line N: syntax error"; the parser may add what it expected.
  */
 public class SyntaxError extends RuntimeException {
-   public SyntaxError( int line, String detail ) {
-      super( "line " + line + ": syntax error" + ( detail == null ? "" : " (" + detail + ")" ) );
+   public SyntaxError(int line, String detail) {
+      super("line " + line + ": syntax error" + (detail == null ? "" : " (" + detail + ")"));
    }
 }

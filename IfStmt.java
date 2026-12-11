@@ -3,74 +3,98 @@ import java.util.List;
 import java.util.Set;
 
 public class IfStmt extends Stmt {
-    private final Expr condition;
-    private final List<Stmt> body;
+   private final Expr condition;
+   private final List<Stmt> body;
+   private final List<Stmt> otherwise;
 
-    public IfStmt(Expr condition, List<Stmt> body) {
-        this.condition = condition;
-        this.body = List.copyOf(body);
-    }
+   public IfStmt(Expr condition, List<Stmt> body) {
+      this(condition, body, null);
+   }
 
-    @Override
-    public String show() {
-        return "if " + condition.show();
-    }
+   public IfStmt(Expr condition, List<Stmt> body, List<Stmt> otherwise) {
+      this.condition = condition;
+      this.body = List.copyOf(body);
+      this.otherwise = otherwise == null ? null : List.copyOf(otherwise);
+   }
 
-    @Override
-    public String tree(int depth) {
-        StringBuilder out = new StringBuilder(indent(depth) + "if\n");
+   @Override
+   public String show() {
+      return "if " + condition.show();
+   }
 
-        out.append(condition.tree(depth + 1));
-        out.append(indent(depth)).append("then\n");
+   @Override
+   public String tree(int depth) {
+      StringBuilder out = new StringBuilder(indent(depth) + "if\n");
 
-        for (Stmt statement : body) {
+      out.append(condition.tree(depth + 1));
+      out.append(indent(depth)).append("then\n");
+
+      for (Stmt statement : body) {
+         out.append(statement.tree(depth + 1));
+      }
+
+      if (otherwise != null) {
+         out.append(indent(depth)).append("else\n");
+         for (Stmt statement : otherwise) {
             out.append(statement.tree(depth + 1));
-        }
+         }
+      }
 
-        out.append(indent(depth)).append("end\n");
+      return out.toString();
+   }
 
-        return out.toString();
-    }
+   @Override
+   public String prettyPrint(int depth) {
+      StringBuilder out = new StringBuilder(indent(depth) + show() + " then\n");
 
-    @Override
-    public String prettyPrint(int depth) {
-        StringBuilder out = new StringBuilder(indent(depth) + show() + " then\n");
+      for (Stmt statement : body) {
+         out.append(statement.prettyPrint(depth + 1));
+      }
 
-        for (Stmt statement : body) {
+      if (otherwise != null) {
+         out.append(indent(depth)).append("else\n");
+         for (Stmt statement : otherwise) {
             out.append(statement.prettyPrint(depth + 1));
-        }
+         }
+      }
 
-        out.append(indent(depth)).append("end\n");
+      out.append(indent(depth)).append("end\n");
 
-        return out.toString();
-    }
+      return out.toString();
+   }
 
-    @Override
-    public String def() {
-        return null;
-    }
+   @Override
+   public String def() {
+      return null;
+   }
 
-    @Override
-    public Set<String> use() {
-        Set<String> names = new LinkedHashSet<>();
-        condition.collectVars(names);
-        return names;
-    }
+   @Override
+   public Set<String> use() {
+      Set<String> names = new LinkedHashSet<>();
+      condition.collectVars(names);
+      return names;
+   }
 
-    @Override
-    public void number(List<Stmt> order, Stmt enclosing) {
-        super.number(order, enclosing);
-        for (Stmt statement : body) {
+   @Override
+   public void number(List<Stmt> order, Stmt enclosing) {
+      super.number(order, enclosing);
+      for (Stmt statement : body) {
+         statement.number(order, this);
+      }
+      if (otherwise != null) {
+         for (Stmt statement : otherwise) {
             statement.number(order, this);
-        }
-    }
+         }
+      }
+   }
 
-    @Override
-    public void run(Machine machine) {
-        if (condition.value(machine) != 0) {
-            for (Stmt statement : body) {
-                statement.run(machine);
-            }
-        }
-    }
+   @Override
+   public void run(Machine machine) {
+      List<Stmt> selected = condition.value(machine) != 0 ? body : otherwise;
+      if (selected != null) {
+         for (Stmt statement : selected) {
+            statement.run(machine);
+         }
+      }
+   }
 }

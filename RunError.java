@@ -5,7 +5,7 @@
  * Project handout; do not change it. The message begins "runtime error: ".
  */
 public class RunError extends RuntimeException {
-   public RunError( String detail ) {
-      super( "runtime error: " + detail );
+   public RunError(String detail) {
+      super("runtime error: " + detail);
    }
 }

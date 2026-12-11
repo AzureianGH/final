@@ -21,21 +21,10 @@ public class Programs {
       """;
 
    /** untidy.tiny: odd spacing, a comment, a blank line, parentheses, an if in a while. */
-   public static final String UNTIDY = String.join( "\n",
-      "# untidy.tiny -- a correct program that is hard to read",
-      "      read width",
-      "size   width 200",
-      "let x = 10",
-      "while x < ( width - 10 ) do",
-      "        if x > 100 then",
-      "fill 255 0 0 100",
-      "   end",
-      "rectangle x ( 190 - x ) 10 x",
-      "",
-      "    let x = x + 20",
-      "  end",
-      "text   10 20   a   bar   chart",
-      "" );
+   public static final String UNTIDY = String.join("\n", "# untidy.tiny -- a correct program that is hard to read",
+         "      read width", "size   width 200", "let x = 10", "while x < ( width - 10 ) do", "        if x > 100 then",
+         "fill 255 0 0 100", "   end", "rectangle x ( 190 - x ) 10 x", "", "    let x = x + 20", "  end",
+         "text   10 20   a   bar   chart", "");
 
    /** rings.tiny with the "do" left off line 6. */
    public static final String BROKEN = """

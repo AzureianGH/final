@@ -1,0 +1,13 @@
+# Pointers, strings, loop control, and assertions
+print "Counting with a pointer:"
+let counter = 0
+let p = & counter
+while * p < 5 do
+  store p = * p + 1
+  if * p == 3 then
+    continue
+  else
+    write * p
+  end
+end
+assert counter == 5

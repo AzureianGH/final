@@ -1,0 +1,11 @@
+size 240 180
+let x = 20
+fill 255 215 0 100
+stroke 0 80 160 100
+while x < 220 do
+  circle x 40 12
+  rectangle ( x - 8 ) 70 16 30
+  line x 120 ( x + 10 ) 140
+  let x = x + 40
+end
+text 20 160 loop art

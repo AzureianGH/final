@@ -18,7 +18,7 @@ $(JAR):
 	jar --create --file $(JAR) --main-class Tiny -C $(OBJ) .
 
 run: $(JAR)
-	java --module-path lib/ --add-modules javafx.controls,javafx.swing --enable-native-access=javafx.graphics -cp "$(JAR)$(SEP)$(CP)" Tiny $(ARGS)
+	java --module-path lib/ --add-modules javafx.controls,javafx.swing --enable-native-access=javafx.graphics --sun-misc-unsafe-memory-access=allow -cp "$(JAR)$(SEP)$(CP)" Tiny $(ARGS)
 
 clean:
 	rm -rf $(OBJ) $(JAR)

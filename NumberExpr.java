@@ -5,31 +5,30 @@ import java.util.Set;
  * Lab 13, Step 3. Add the name of every member of your team here.
  */
 public class NumberExpr extends Expr {
-   private final String text;      // the number as it was written: "2"
+   private final String text; // the number as it was written: "2"
 
-   public NumberExpr( String text ) {
+   public NumberExpr(String text) {
       this.text = text;
    }
 
    /** The number as Tiny text. */
    @Override
-   public String show( ) {
+   public String show() {
       return text;
    }
 
    /** One line: the indentation for this depth, the word number, the number. */
    @Override
-   public String tree( int depth ) {
-      return indent( depth ) + "number " + text + "\n";
+   public String tree(int depth) {
+      return indent(depth) + "number " + text + "\n";
    }
 
    /** A number holds no variable, so there is nothing to add. */
    @Override
-   public void collectVars( Set<String> out ) {
-   }
+   public void collectVars(Set<String> out) {}
 
    @Override
-   public int value( Machine machine ) {
+   public int value(Machine machine) {
       return Integer.parseInt(text);
    }
 }

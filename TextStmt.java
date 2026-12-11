@@ -17,20 +17,18 @@ public class TextStmt extends Stmt {
    public String show() {
       String shownX = x.show();
       String shownY = y.show();
-      if (x instanceof BinaryExpr) {
+      if (x instanceof BinaryExpr)
          shownX = "( " + shownX + " )";
-      }
-      if (y instanceof BinaryExpr) {
+
+      if (y instanceof BinaryExpr)
          shownY = "( " + shownY + " )";
-      }
+
       return "text %s %s %s".formatted(shownX, shownY, text);
    }
 
    @Override
    public String tree(int depth) {
-      return indent(depth) + "text \"" + text + "\"\n"
-            + x.tree(depth + 1)
-            + y.tree(depth + 1);
+      return indent(depth) + "text \"" + text + "\"\n" + x.tree(depth + 1) + y.tree(depth + 1);
    }
 
    @Override

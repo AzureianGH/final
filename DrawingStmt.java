@@ -8,16 +8,8 @@ import javafx.scene.paint.Color;
 
 public class DrawingStmt extends Stmt {
    public static final int OPERAND_INFINITE = -1;
-   public static final Map<String, Integer> DRAWING_OPERANDS = Map.of(
-      "size",        2,
-      "fill",        4,
-      "stroke",      4,
-      "line",        4,
-      "circle",      3,
-      "rectangle",   4,
-      "polygon",     OPERAND_INFINITE,
-      "text",        OPERAND_INFINITE
-   );
+   public static final Map<String, Integer> DRAWING_OPERANDS = Map.of("size", 2, "fill", 4, "stroke", 4, "line", 4,
+         "circle", 3, "rectangle", 4, "polygon", OPERAND_INFINITE, "text", OPERAND_INFINITE);
 
    private final String command;
    private final List<Expr> arguments;
@@ -77,14 +69,14 @@ public class DrawingStmt extends Stmt {
       }
 
       switch (command) {
-         case "size"       -> machine.bitmap().open(values[0], values[1]);
-         case "fill"       -> machine.setFill(values[0], values[1], values[2], values[3]);
-         case "stroke"     -> machine.setStroke(values[0], values[1], values[2], values[3]);
-         case "line"       -> drawLine(machine, values);
-         case "circle"     -> drawCircle(machine, values);
-         case "rectangle"  -> drawRectangle(machine, values);
-         case "polygon"    -> drawPolygon(machine, values);
-         default           -> throw new IllegalStateException("unknown drawing command: " + command);
+         case "size" -> machine.bitmap().open(values[0], values[1]);
+         case "fill" -> machine.setFill(values[0], values[1], values[2], values[3]);
+         case "stroke" -> machine.setStroke(values[0], values[1], values[2], values[3]);
+         case "line" -> drawLine(machine, values);
+         case "circle" -> drawCircle(machine, values);
+         case "rectangle" -> drawRectangle(machine, values);
+         case "polygon" -> drawPolygon(machine, values);
+         default -> throw new IllegalStateException("unknown drawing command: " + command);
       }
    }
 
