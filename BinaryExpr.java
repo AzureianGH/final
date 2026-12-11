@@ -46,6 +46,8 @@ public class BinaryExpr extends Expr {
          return 0;
       if (operator.equals("||") && a != 0)
          return 1;
+      if (operator.equals("??") && a != 0)
+         return a;
 
       int b = right.value(machine);
       return switch (operator) {
@@ -65,6 +67,7 @@ public class BinaryExpr extends Expr {
          case "<=" -> a <= b ? 1 : 0;
          case ">=" -> a >= b ? 1 : 0;
          case "&&", "||" -> b != 0 ? 1 : 0;
+         case "??" -> b;
          case "%" -> {
             if (b == 0)
                throw new RunError("remainder by zero");
@@ -73,9 +76,27 @@ public class BinaryExpr extends Expr {
          }
          case "^" -> a ^ b;
          case "|" -> a | b;
+         case "&" -> a & b;
          case "<<" -> a << b;
          case ">>" -> a >> b;
+         case ">>>" -> a >>> b;
+         case "**" -> power(a, b);
+         case "@" -> machine.arrayGet(a, b);
          default -> throw new IllegalStateException("unknown operator: %s".formatted(operator));
       };
+   }
+
+   private static int power(int base, int exponent) {
+      if (exponent < 0)
+         throw new RunError("negative exponent");
+
+      int result = 1;
+      while (exponent > 0) {
+         if ((exponent & 1) != 0)
+            result *= base;
+         base *= base;
+         exponent >>>= 1;
+      }
+      return result;
    }
 }

@@ -103,6 +103,106 @@ public class ExtensionsTest {
    }
 
    @Test
+   public void modernOperatorsComposeAndCoalesceLazily() {
+      String source = """
+            let x = 6
+            write x & 3
+            write -8 >>> 1
+            write 2 ** 3 ** 2
+            write 0 ** 0
+            write 2 ** 31
+            write ! 0
+            write - ( x + 1 )
+            write 42 ?? missing
+            write 0 ?? 9
+            write 0 ?? ( 0 ?? 8 )
+            """;
+      assertEquals("2\n2147483644\n64\n1\n-2147483648\n1\n-7\n42\n9\n8\n", written(source));
+      Program program = Parser.parse(source);
+      assertEquals(program.tree(), Parser.parse(program.prettyPrint()).tree());
+      assertThrows(RunError.class, () -> written("write 2 ** -1\n"));
+      assertThrows(RunError.class, () -> written("write 0 ?? missing\n"));
+      assertThrows(SyntaxError.class, () -> Parser.parse("write 2 **\n"));
+      assertEquals(List.of("a", "b"), List.copyOf(Parser.parseStmt("write a ?? b").use()));
+   }
+
+   @Test
+   public void drawingArgumentsSupportModernExpressionsAndStillValidateArity() {
+      String source = """
+            size 40 40
+            fill 255 0 0 100
+            let radius = 0
+            circle 20 20 ( radius ?? ( 2 ** 3 ) )
+            polygon 0 0 ( 1 << 2 ) 0 0 ( ! 0 )
+            """;
+      Program program = Parser.parse(source);
+      assertEquals(program.tree(), Parser.parse(program.prettyPrint()).tree());
+      assertEquals(Set.of("radius"), program.statements().get(3).use());
+      Bitmap bitmap = new Bitmap();
+      program.run(new Machine(new Scanner(""), bitmap));
+      assertEquals(0xffff0000, bitmap.image().getPixelReader().getArgb(20, 20));
+      assertThrows(SyntaxError.class, () -> Parser.parse("circle 20 20 ( 0 ?? )\n"));
+      assertThrows(SyntaxError.class, () -> Parser.parse("polygon 0 0 ( 2 ** 3 ) 0 0\n"));
+      assertThrows(SyntaxError.class, () -> Parser.parse("size 40 40 40\n"));
+   }
+
+   @Test
+   public void arraysSupportAliasingLoopsAndNestedReferences() {
+      String source = """
+            let set = 7
+            let a = [ set ( 2 + 3 ) 0 ]
+            let alias = a
+            let i = 0
+            while i < # a do
+              set alias i = ( a @ i ) + 1
+              let i = i + 1
+            end
+            write a @ 0
+            write a @ 1
+            write a @ 2
+            let matrix = [ a [ 9 10 ] ]
+            set ( matrix @ 1 ) 0 = matrix @ 0 @ 1
+            write matrix @ 1 @ 0
+            let zeros = @ 2
+            write zeros @ 1
+            write # [ ]
+            """;
+      assertEquals("8\n6\n1\n6\n0\n0\n", written(source));
+      Program program = Parser.parse(source);
+      assertEquals(program.tree(), Parser.parse(program.prettyPrint()).tree());
+      assertEquals(List.of("alias", "i", "a"), List.copyOf(program.statements().get(5).use()));
+      assertNull(program.statements().get(5).def());
+   }
+
+   @Test
+   public void arraysRejectBadReferencesIndicesAndSyntax() {
+      for (String source : List.of("write # 0\n", "write -1 @ 0\n", "let x = 1\nwrite ( & x ) @ 0\n",
+            "write [ ] @ 0\n", "write [ 1 ] @ -1\n", "set [ 1 ] 1 = 2\n", "let a = @ -1\n")) {
+         assertThrows(RunError.class, () -> written(source), source);
+      }
+      for (String source : List.of("let a = [ 1 2\n", "let a = [ 1 + 2 ]\n",
+            "set a 0 2\n", "set a 0 =\n")) {
+         assertThrows(SyntaxError.class, () -> Parser.parse(source), source);
+      }
+   }
+
+   @Test
+   public void arrayValuesWorkWithPointersAndDrawing() {
+      String source = """
+            size 40 40
+            fill 255 0 0 100
+            let radii = [ 8 ]
+            let p = & radii
+            circle 20 20 ( * p @ 0 )
+            """;
+      Bitmap bitmap = new Bitmap();
+      Program program = Parser.parse(source);
+      program.run(new Machine(new Scanner(""), bitmap));
+      assertEquals(0xffff0000, bitmap.image().getPixelReader().getArgb(20, 20));
+      assertEquals(program.tree(), Parser.parse(program.prettyPrint()).tree());
+   }
+
+   @Test
    public void elseChoosesOneBranchAndNumbersBoth() {
       String source = """
             let x = 0

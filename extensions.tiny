@@ -1,5 +1,5 @@
-# Pointers, strings, loop control, and assertions
-print "Counting with a pointer:"
+# Insanity
+print "Counting w/ ptr:"
 let counter = 0
 let p = & counter
 while * p < 5 do
@@ -11,3 +11,14 @@ while * p < 5 do
   end
 end
 assert counter == 5
+
+let mask = ( 2 ** 4 ) - 1
+write mask & 6
+write 0 ?? ( - counter )
+assert ! ( counter - 5 )
+
+let numbers = [ 3 1 4 ]
+set numbers 1 = 9
+write numbers @ 1
+assert # numbers == 3
+

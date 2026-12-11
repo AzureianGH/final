@@ -12,7 +12,7 @@ public class Parser {
          "assert", "not", "break", "continue");
 
    private static final List<String> OPERATORS = List.of("+", "-", "*", "/", "%", "<", ">", "==", "!=", "<=", ">=",
-         "&&", "||", "^", "|", "<<", ">>");
+         "&&", "||", "^", "|", "&", "<<", ">>", ">>>", "**", "??", "@");
 
    private static int globalCurrentLine = 1;
 
@@ -96,10 +96,11 @@ public class Parser {
          case "if" -> parseIf();
          case "while" -> parseWhile();
          case "store" -> parseStore();
+         case "set" -> parseArraySet();
          case "print" -> parsePrint();
          case "assert" -> new AssertStmt(expression());
          case "break", "continue" -> parseFlow(command);
-         case "size", "fill", "stroke", "line", "circle", "rectangle", "polygon" -> parseDrawing(command);
+         case "size", "fill", "stroke", "line", "circle", "rectangle", "polygon" -> parseDrawStmt(command);
          case "text" -> parseText();
          default -> throw new SyntaxError(lineNumber, "unknown statement '%s'".formatted(command));
       };
@@ -228,6 +229,15 @@ public class Parser {
       return new StoreStmt(address, expression());
    }
 
+   private ArraySetStmt parseArraySet() {
+      Expr array = operand();
+      Expr index = operand();
+      if (!tokens.hasNext() || !tokens.next().equals("="))
+         throw new SyntaxError(lineNumber, "expected '='");
+
+      return new ArraySetStmt(array, index, expression());
+   }
+
    private PrintStmt parsePrint() {
       String rest = currentLine.stripLeading().substring("print".length()).stripLeading();
       if (rest.isEmpty() || rest.charAt(0) != '"')
@@ -286,7 +296,7 @@ public class Parser {
       return new TextStmt(x, y, String.join(" ", words));
    }
 
-   private DrawingStmt parseDrawing(String command) {
+   private DrawingStmt parseDrawStmt(String command) {
       int count = DrawingStmt.DRAWING_OPERANDS.get(command);
 
       if (count == DrawingStmt.OPERAND_INFINITE) {
@@ -368,8 +378,19 @@ public class Parser {
             throw new SyntaxError(lineNumber, "expected a variable name after '&'");
 
          return new AddressExpr(name);
-      } else if (token.equals("*") || token.equals("not") || token.equals("~"))
+      } else if (token.equals("*") || token.equals("not") || token.equals("~") || token.equals("!")
+            || token.equals("-") || token.equals("#") || token.equals("@"))
          return new UnaryExpr(token, operand());
+      else if (token.equals("[")) {
+         List<Expr> elements = new ArrayList<>();
+         while (tokens.hasNext() && !tokens.peek().equals("]"))
+            elements.add(operand());
+
+         if (!tokens.hasNext())
+            throw new SyntaxError(lineNumber, "expected ']'");
+         tokens.next();
+         return new ArrayExpr(elements);
+      }
       else if (token.equals("(")) {
          Expr inner = expression();
 

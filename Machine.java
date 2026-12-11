@@ -1,4 +1,6 @@
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -14,6 +16,7 @@ public class Machine {
    private final Map<String, Integer> variables = new LinkedHashMap<>();
    private final Map<String, Integer> addresses = new LinkedHashMap<>();
    private final Map<Integer, String> addressNames = new LinkedHashMap<>();
+   private final List<int[]> arrays = new ArrayList<>();
    private final Scanner input;
    private final StringBuilder output = new StringBuilder();
    private final Bitmap bitmap;
@@ -68,6 +71,46 @@ public class Machine {
 
    public void store(int address, int value) {
       set(addressName(address), value);
+   }
+
+   public int newArray(int[] elements) {
+      if (arrays.size() == Integer.MAX_VALUE)
+         throw new RunError("out of array references");
+
+      arrays.add(elements.clone());
+      return -arrays.size();
+   }
+
+   public int newArray(int length) {
+      if (length < 0)
+         throw new RunError("negative array length");
+      return newArray(new int[length]);
+   }
+
+   private int[] array(int reference) {
+      int index = ~reference;
+      if (reference >= 0 || index >= arrays.size())
+         throw new RunError("invalid array reference %d".formatted(reference));
+      return arrays.get(index);
+   }
+
+   private int[] arrayElement(int reference, int index) {
+      int[] values = array(reference);
+      if (index < 0 || index >= values.length)
+         throw new RunError("array index %d out of bounds for length %d".formatted(index, values.length));
+      return values;
+   }
+
+   public int arrayLength(int reference) {
+      return array(reference).length;
+   }
+
+   public int arrayGet(int reference, int index) {
+      return arrayElement(reference, index)[index];
+   }
+
+   public void arraySet(int reference, int index, int value) {
+      arrayElement(reference, index)[index] = value;
    }
 
    /** The next whole number of the input. No number left is a runtime error. */

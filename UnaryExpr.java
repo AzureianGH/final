@@ -34,8 +34,11 @@ public class UnaryExpr extends Expr {
       int value = operand.value(machine);
       return switch (operator) {
          case "*" -> machine.load(value);
-         case "not" -> value == 0 ? 1 : 0;
+         case "not", "!" -> value == 0 ? 1 : 0;
          case "~" -> ~value;
+         case "-" -> -value;
+         case "#" -> machine.arrayLength(value);
+         case "@" -> machine.newArray(value);
          default -> throw new IllegalStateException("unknown unary operator: %s".formatted(operator));
       };
    }
